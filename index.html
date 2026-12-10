@@ -715,16 +715,22 @@ form.innerHTML =
 wrap.appendChild(form);
 });
 var btn=$("btn-to-vote");
-btn.textContent = S.count>=3? "語り終わったら投票へ →": "結果を見る →";
+btn.textContent = S.count>=3? "語り終わったら投票へ →": "もう一度ドラフトする";
 show("scr-final");
 }
 $("btn-to-vote").addEventListener("click", function(){
+if(S.count<3){
+// 2人のときは投票がないので結果画面は挟まず、そのまま最初に戻る
+var c=S.count;
+S=null; setupCount=c; passAction="pick"; renderSetup(); show("scr-setup");
+return;
+}
 S.players.forEach(function(p, pi){
 p.unitName=$("uname-"+pi).value.trim();
 p.song=$("usong-"+pi).value.trim();
 p.strength=$("ustr-"+pi).value.trim();
 });
-if(S.count>=3){ startVote();} else { renderResult();}
+startVote();
 });
 
 /* ============ 投票（3人以上） ============ */
@@ -776,6 +782,8 @@ nextVotePass();
 /* ============ 結果 ============ */
 function renderResult(){
 passAction = "pick";
+// 結果のコピーは投票のある3人以上のときだけ出す
+$("btn-copy-result").classList.toggle("hidden", S.count<3);
 S.players.forEach(function(p){ p.voteCount=0;});
 Object.keys(S.votes).forEach(function(k){ S.players[S.votes[k]].voteCount++;});
 var champ=$("result-champ"); champ.innerHTML="";
